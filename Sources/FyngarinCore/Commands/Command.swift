@@ -142,6 +142,13 @@ public enum Command: Codable, Equatable, Sendable {
     case app(AppAction)
     case speak(String)
 
+    /// True for an app name ("Safari") or bundle ID, false for a file path. Voice and the assistant may only
+    /// open apps by name; a path (which could point anywhere on disk) is accepted only from the user's own bindings.
+    public static func isAppName(_ name: String) -> Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        return !trimmed.isEmpty && !trimmed.contains("/") && !trimmed.hasPrefix("~") && !trimmed.contains(":")
+    }
+
     // Pointer stream produced by the router (not user-bindable).
     case pointerMove(Point2)
     case pointerDown(Point2)

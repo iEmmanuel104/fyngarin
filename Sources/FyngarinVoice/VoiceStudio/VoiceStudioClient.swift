@@ -32,9 +32,19 @@ public final class VoiceStudioClient: @unchecked Sendable {
 
     // MARK: Credentials
 
+    /// Only the literal name "localhost", an IPv4 address in 127.0.0.0/8, or ::1. Hostnames such as
+    /// "127.evil.example" are not loopback, so the address is parsed rather than prefix-matched.
     public static func isLoopback(_ url: URL) -> Bool {
-        guard let host = url.host?.lowercased() else { return false }
-        return host == "localhost" || host == "::1" || host == "[::1]" || host.hasPrefix("127.")
+        guard var host = url.host?.lowercased() else { return false }
+        if host.hasPrefix("["), host.hasSuffix("]") { host = String(host.dropFirst().dropLast()) }
+        if host == "localhost" { return true }
+        var v4 = in_addr()
+        if inet_pton(AF_INET, host, &v4) == 1 { return UInt32(bigEndian: v4.s_addr) >> 24 == 127 }
+        var v6 = in6_addr()
+        if inet_pton(AF_INET6, host, &v6) == 1 {
+            return withUnsafeBytes(of: &v6) { bytes in bytes.prefix(15).allSatisfy { $0 == 0 } && bytes[15] == 1 }
+        }
+        return false
     }
 
     /// A bearer key is only ever sent over HTTPS, or to this Mac itself (same rule as VoiceStudio).

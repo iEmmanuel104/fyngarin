@@ -319,9 +319,19 @@ final class URLCommandTests: XCTestCase {
     }
 
     func testUnsafeOrUnknownCommandsAreRefused() {
-        for s in ["fyngarin://type?text=rm", "fyngarin://click", "fyngarin://open?app=Terminal", "fyngarin://system/nope", "https://pause"]
-        {
+        for s in [
+            "fyngarin://type?text=rm", "fyngarin://click", "fyngarin://open?app=Terminal", "fyngarin://system/nope", "https://pause",
+            "fyngarin://listen",  // a web page must not be able to open the microphone
+        ] {
             XCTAssertNil(URLCommand.parse(URL(string: s)!), s)
         }
+    }
+
+    func testOnlyAppNamesFromVoiceAndAssistant() {
+        XCTAssertTrue(Command.isAppName("Visual Studio Code"))
+        XCTAssertTrue(Command.isAppName("com.apple.Safari"))
+        for bad in ["/tmp/x.app", "~/Downloads/evil.app", "file:///tmp/x.app", " "] { XCTAssertFalse(Command.isAppName(bad), bad) }
+        XCTAssertNil(
+            VoiceGrammar.parse("open /tmp/evil.app")?.commands.first { if case .openApp = $0 { return true } else { return false } })
     }
 }

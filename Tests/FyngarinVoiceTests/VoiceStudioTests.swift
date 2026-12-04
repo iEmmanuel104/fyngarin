@@ -200,6 +200,12 @@ final class VoiceStudioTests: XCTestCase {
         XCTAssertTrue(VoiceStudioClient.mayAttachKey(to: URL(string: "https://box.example.com")!))
         XCTAssertFalse(VoiceStudioClient.mayAttachKey(to: URL(string: "http://192.168.1.20:3900")!))
         XCTAssertFalse(VoiceStudioClient.mayAttachKey(to: URL(string: "http://box.local:3900")!))
+        XCTAssertTrue(VoiceStudioClient.mayAttachKey(to: URL(string: "http://[::1]:3900")!))
+        XCTAssertTrue(VoiceStudioClient.mayAttachKey(to: URL(string: "http://127.0.0.2:3900")!))
+        // Hostnames that only look like loopback must not receive the key over plain http.
+        for lookalike in ["http://127.evil.example:3900", "http://127.0.0.1.nip.io:3900", "http://localhost.evil.example"] {
+            XCTAssertFalse(VoiceStudioClient.mayAttachKey(to: URL(string: lookalike)!), lookalike)
+        }
     }
 
     func testKeyNotSentOverPlainLAN() async {

@@ -105,7 +105,11 @@ struct OpenAppTool: Tool {
         var name: String
     }
 
-    func call(arguments: Arguments) async throws -> String { await perform(.openApp(arguments.name)) }
+    func call(arguments: Arguments) async throws -> String {
+        // Names only: never let the model open an arbitrary path on disk.
+        guard Command.isAppName(arguments.name) else { return "Refused: give an app name, not a file path." }
+        return await perform(.openApp(arguments.name))
+    }
 }
 
 struct OpenWebsiteTool: Tool {

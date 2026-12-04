@@ -130,7 +130,7 @@ public enum VoiceGrammar {
             for suffix in [" app", " application"] where target.hasSuffix(suffix) { target = String(target.dropLast(suffix.count)) }
             let compact = target.replacingOccurrences(of: " dot ", with: ".").replacingOccurrences(of: " ", with: "")
             if looksLikeDomain(compact) { return VoiceIntent([.openURL(compact)], reply: "Opening \(compact)") }
-            guard !target.isEmpty, target.split(separator: " ").count <= 4 else { return nil }
+            guard Command.isAppName(target), target.split(separator: " ").count <= 4 else { return nil }
             let name = target.split(separator: " ").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
             return VoiceIntent([.openApp(name)], reply: "Opening \(name)")
         }
