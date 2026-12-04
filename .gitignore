@@ -1,0 +1,12 @@
+.build/
+build/
+.swiftpm/
+*.xcodeproj/
+DerivedData/
+.DS_Store
+*.jsonl
+Fyngarin.xcodeproj/
+*.xcuserstate
+dist/
+*.profraw
+*.profdata
