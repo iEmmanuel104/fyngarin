@@ -20,7 +20,9 @@ final class VideoReplayTests: XCTestCase {
         CVPixelBufferUnlockBaseAddress(frame, [])
         for i in 0..<45 {
             recorder.append(frame, at: Double(i) / 30)
-            try await Task.sleep(nanoseconds: 3_000_000)
+            // Real camera cadence (30 fps): the recorder drops frames while the encoder is busy, by design,
+            // and CI virtual Macs have a slow software encoder.
+            try await Task.sleep(nanoseconds: 33_000_000)
         }
         let written = await recorder.stop()
         XCTAssertEqual(written, url)
